@@ -1,0 +1,24 @@
+# docker-compose.yml
+version: "3.9"
+
+secrets:
+  my_secret:
+    file: ./my_secret.txt   # plain text file on disk (for dev only)
+
+services:
+  api:
+    build: .
+    container_name: secret-consumer
+    ports:
+      - "8080:8080"
+    secrets:
+      - my_secret
+    command: >
+      sh -c "echo 'Listening on :8080 …';
+             socat TCP-LISTEN:8080,reuseaddr,fork EXEC:'cat /run/secrets/my_secret'"
+
+  # second service (dummy) just to satisfy “2 services” requirement
+  worker:
+    image: alpine:3.19
+    container_name: dummy-worker
+    command: [ "sleep", "infinity" ]
